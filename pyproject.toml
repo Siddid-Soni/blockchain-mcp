@@ -27,3 +27,4 @@ build-backend = "hatchling.build"
 [project.scripts]
 blockchain-vuln-analyzer = "blockchain_vuln_analyzer:main"
 blockchain-vuln-analyzer-http = "blockchain_vuln_analyzer.http_main:main"
+blockchain-vuln-analyzer-api = "blockchain_vuln_analyzer.fastapi_app:main"

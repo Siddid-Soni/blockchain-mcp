@@ -8,3 +8,10 @@ wheels/
 
 # Virtual environments
 .venv
+
+ECHIDNA_FIX_SUMMARY.md
+ECHIDNA_TOOL_ADDITION.md
+REFACTORING_SUMMARY.md
+
+# Test Scripts
+test/
