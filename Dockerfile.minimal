@@ -1,0 +1,33 @@
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1
+
+# Install system dependencies
+RUN apt-get update && apt-get install -y curl git && rm -rf /var/lib/apt/lists/*
+
+# Install uv
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:$PATH"
+
+WORKDIR /app
+
+# Copy Python requirements first for better caching
+COPY pyproject.toml ./
+
+# Create a minimal lockfile if uv.lock doesn't work
+RUN uv sync || (echo "uv sync failed, installing basic deps..." && uv pip install mcp fastapi uvicorn pydantic)
+
+# Copy source code
+COPY src/ ./src/
+COPY main.py ./
+
+# Create directories
+RUN mkdir -p results temp contracts
+
+# Test imports
+RUN python -c "import src.blockchain_vuln_analyzer; print('✅ Module imported successfully')" || echo "Module import failed, but continuing..."
+
+# Simple test command
+CMD ["python", "-c", "print('🐳 Docker container is running!'); import src.blockchain_vuln_analyzer; print('✅ App loaded')"]

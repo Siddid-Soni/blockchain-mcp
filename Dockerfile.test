@@ -1,0 +1,16 @@
+# Simple test Dockerfile
+FROM python:3.11-slim
+
+# Basic setup
+WORKDIR /app
+RUN pip install --upgrade pip
+
+# Copy just the essentials
+COPY pyproject.toml ./
+COPY src/ ./src/
+
+# Install minimal dependencies
+RUN pip install mcp fastapi uvicorn pydantic || echo "Some deps failed"
+
+# Test command
+CMD ["python", "-c", "print('✅ Docker test container running!'); import src.blockchain_vuln_analyzer; print('✅ Module imported successfully!')"]

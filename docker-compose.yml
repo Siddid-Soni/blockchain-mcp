@@ -1,0 +1,79 @@
+version: '3.8'
+
+services:
+  # MCP Server mode
+  blockchain-analyzer-mcp:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-analyzer-mcp
+    restart: unless-stopped
+    volumes:
+      - ./results:/app/results
+      - ./contracts:/app/contracts
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["mcp"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - mcp
+
+  # HTTP Server mode
+  blockchain-analyzer-http:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-analyzer-http
+    restart: unless-stopped
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./results:/app/results
+      - ./contracts:/app/contracts
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["http"]
+    profiles:
+      - http
+
+  # AI Agent mode
+  blockchain-analyzer-agent:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-analyzer-agent
+    restart: unless-stopped
+    volumes:
+      - ./results:/app/results
+      - ./contracts:/app/contracts
+    environment:
+      - PYTHONUNBUFFERED=1
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY:-your-api-key-here}
+    command: ["agent"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - agent
+
+  # Interactive shell for debugging
+  blockchain-analyzer-shell:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: blockchain-analyzer-shell
+    volumes:
+      - ./results:/app/results
+      - ./contracts:/app/contracts
+      - .:/app/workspace
+    environment:
+      - PYTHONUNBUFFERED=1
+    command: ["bash"]
+    stdin_open: true
+    tty: true
+    profiles:
+      - debug
+
+volumes:
+  results:
+  contracts:

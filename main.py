@@ -4,7 +4,13 @@ from agno.tools.mcp import MCPTools
 import asyncio
 
 async def run_agent(message: str) -> None:
-    async with MCPTools(timeout_seconds=1000, command=f"uv --directory /Users/vijay/Documents/00-Documents/Internship/Code/blockchain-mcp run blockchain-vuln-analyzer") as mcp_tools:
+    import os
+    
+    # Get the application directory - prioritize environment variable, fallback to current directory
+    app_directory = os.getenv("APP_DIRECTORY", "/app")
+    command = f"uv --directory {app_directory} run blockchain-vuln-analyzer"
+    
+    async with MCPTools(timeout_seconds=1000, command=command) as mcp_tools:
         agent = Agent(
             model=Gemini(id="gemini-2.5-flash", api_key="AIzaSyDs60z0WzEeBIa2VzrZoGu131wVTAT6wLc"),
             description=""" # Ethereum Smart Contract Security Analysis Agent

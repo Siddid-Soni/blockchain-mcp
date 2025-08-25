@@ -1,0 +1,46 @@
+FROM python:3.11-slim
+
+# Set environment variables
+ENV PYTHONDONTWRITEBYTECODE=1 \
+    PYTHONUNBUFFERED=1 \
+    APP_DIRECTORY="/app"
+
+# Install basic system dependencies
+RUN apt-get update && apt-get install -y \
+    curl \
+    git \
+    build-essential \
+    && rm -rf /var/lib/apt/lists/*
+
+# Install uv for Python package management
+RUN curl -LsSf https://astral.sh/uv/install.sh | sh
+ENV PATH="/root/.local/bin:$PATH"
+
+# Set working directory
+WORKDIR /app
+
+# Copy dependency files
+COPY pyproject.toml ./
+COPY uv.lock ./
+
+# Install Python dependencies using uv
+RUN uv sync --frozen
+
+# Install basic security tools
+RUN uv pip install mythril slither-analyzer
+
+# Copy application code
+COPY src/ ./src/
+COPY main.py ./
+
+# Create directories
+RUN mkdir -p /app/results /app/temp /app/contracts
+
+# Install the application
+RUN uv pip install -e .
+
+# Create simple health check
+RUN echo '#!/bin/bash\necho "✓ Application ready"\npython -c "import src.blockchain_vuln_analyzer" && echo "✓ Application imports work"' > /app/healthcheck.sh && chmod +x /app/healthcheck.sh
+
+# Default command
+CMD ["python", "-m", "src.blockchain_vuln_analyzer.server"]
