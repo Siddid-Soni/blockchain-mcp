@@ -110,7 +110,7 @@ class EchidnaTool(BaseTool):
                 temp_file_path = contract_path
 
             # Build echidna command
-            cmd = ["echidna", contract_path]
+            cmd = ["./echidna", contract_path]
             
             # Add contract name if specified
             if contract_name:
